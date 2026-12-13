@@ -35,6 +35,10 @@ All work artefacts live in the project repository. This repository holds only ma
 
 The repository is public and holds no secrets, so callers need no access setup. Projects pin a release tag.
 
+## Setup wizard
+
+`agent-morning setup` (`harness/setup.mjs`) serves a local page on `127.0.0.1` that takes a developer from a GitHub repository to a queued first task. It writes the same files and settings as `harness/bootstrap.mjs` (plus a first-task plan), through a setup pull request whose `agent-check` run proves the install and check commands on GitHub's runners before anything merges. Claude proposes the commands with no tools, from setup files the wizard reads itself behind a block list; the Claude token goes from `claude setup-token` to the repo secret through a shell pipe Node never reads.
+
 ## Task issues
 
 An issue body names one task:

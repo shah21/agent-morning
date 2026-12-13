@@ -2,6 +2,7 @@
   "name": "agent-morning",
   "private": true,
   "type": "module",
+  "bin": { "agent-morning": "harness/agent-morning.mjs" },
   "engines": { "node": ">=22" },
   "scripts": { "test": "node --test test/*.test.mjs" }
 }

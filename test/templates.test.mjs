@@ -91,3 +91,16 @@ test('the caller template runs the debug job after the agent job', () => {
   assert.match(y, /github\.event\.sender\.login == github\.repository_owner/);
   assert.match(y, /run-debug\.yml@v0\.1\.0/);
 });
+
+test('the agent-check caller proves agent.config.json on pull requests, outside the agent queue', () => {
+  const y = read('templates/agent-check.yml');
+  assert.match(y, /pull_request:\s*\n\s*paths: \[agent\.config\.json\]/);
+  assert.doesNotMatch(y, /concurrency:/, 'must not share the agent queue concurrency group');
+  assert.doesNotMatch(y, /secrets\./, 'needs no secrets');
+  assert.match(y, /contents: read/);
+  assert.doesNotMatch(y, /contents: write/);
+  assert.match(y, /\n {4}name: agent-check\n/);
+  assert.match(y, /repository: shah21\/agent-morning\n\s+ref: v0\.1\.0/);
+  assert.match(y, /node \.harness\/harness\/check-setup\.mjs --project project/);
+  assert.match(y, /github\.event\.pull_request\.head\.repo\.full_name == github\.repository/);
+});

@@ -58,11 +58,13 @@ test('renderFiles fills in the owner, skips files that exist, and overwrites onl
   const byPath = Object.fromEntries(files.map((f) => [f.path, f]));
   assert.deepEqual(Object.keys(byPath).sort(), [
     '.github/ISSUE_TEMPLATE/agent-task.md',
+    '.github/workflows/agent-check.yml',
     '.github/workflows/agent.yml',
     '.github/workflows/close-merged.yml',
     'agent.config.json',
   ]);
   assert.match(byPath['.github/workflows/agent.yml'].content, /shah21\/agent-morning\/\.github\/workflows\/run-task\.yml@v0\.1\.0/);
+  assert.match(byPath['.github/workflows/agent-check.yml'].content, /check-setup\.mjs --project project/);
   assert.doesNotMatch(byPath['.github/workflows/close-merged.yml'].content, /OWNER/);
   assert.equal(byPath['agent.config.json'].skipped, true);
   assert.equal(byPath['.github/workflows/agent.yml'].skipped, false);

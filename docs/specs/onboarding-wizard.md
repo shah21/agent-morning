@@ -59,7 +59,7 @@ Five steps after a terminal start. Progress bar: **Project · Install & test · 
 - the repository has a GitHub remote: otherwise `✗ This project isn't on GitHub yet. Put it there first:` plus `gh repo create --source . --private --push` and `Then run setup again.`
 - `node`, `gh` (signed in) and `claude` (signed in) are present
 
-Then it serves the page on `http://localhost:4321/setup`, opens the browser, and prints `Ctrl+C to stop`.
+Then it serves the page on `http://localhost:4321/setup?k={key}` (a random key, so other sites can't drive the local server), opens the browser, and prints `Ctrl+C to stop`.
 
 ### 1 · Project
 
@@ -82,7 +82,7 @@ Title: "How should agent-morning install and test {repo}?" (the repo name never 
 
 "Enter them manually" (skip Claude, empty form) and "+ Add a command" are designed but may ship later.
 
-A live `agent.config.json` preview on the right updates on every edit. Empty state: `// Your install and test commands will appear here`. Caption: "These files will be added to your repo." Below it, the other files the PR adds: `.github/workflows/agent.yml`, `.github/workflows/close-merged.yml`, `.github/ISSUE_TEMPLATE/agent-task.md`, `.agent-morning/plans/first-task.md`.
+A live `agent.config.json` preview on the right updates on every edit. Empty state: `// Your install and test commands will appear here`. Caption: "These files will be added to your repo." Below it, the other files the PR adds: `.github/workflows/agent.yml`, `.github/workflows/agent-check.yml` (proves the commands on every pull request that changes `agent.config.json`, the setup PR included), `.github/workflows/close-merged.yml`, `.github/ISSUE_TEMPLATE/agent-task.md`, `.agent-morning/plans/first-task.md`.
 
 ### 3 · Claude
 

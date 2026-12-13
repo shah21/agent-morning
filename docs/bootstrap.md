@@ -10,6 +10,9 @@ unless `--force`), creates the labels, lets Actions create pull requests, asks f
 Claude token (`gh` prompts; it never passes through the script), then installs and runs every check in a
 **fresh clone** of the committed code. It does not commit or push. `--dry-run` shows what it would do.
 
+`.github/workflows/agent-check.yml` runs the same install and checks on GitHub's Linux runners whenever a
+pull request changes `agent.config.json`, so a wrong command fails there instead of on the first task.
+
 Then commit and push the new files, and queue a task: an issue whose body is `plan: <path>` and
 `task: <n>`, labelled `agent`.
 

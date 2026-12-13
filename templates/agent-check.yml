@@ -1,0 +1,42 @@
+name: agent-check
+
+# Proves agent.config.json on GitHub's Linux runners whenever a pull request changes it,
+# so a wrong install or check command fails here, not on the first task.
+# A separate workflow on purpose: the agent queue keeps at most one pending run per
+# concurrency group, so an extra event there could displace a task.
+on:
+  pull_request:
+    paths: [agent.config.json]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: agent-check
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+        with:
+          path: project
+          persist-credentials: false
+
+      - name: Checkout harness
+        uses: actions/checkout@v4
+        with:
+          repository: shah21/agent-morning
+          ref: v0.1.0
+          path: .harness
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - run: corepack enable
+
+      - name: Run install and checks
+        run: node .harness/harness/check-setup.mjs --project project
