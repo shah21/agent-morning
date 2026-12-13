@@ -56,6 +56,7 @@ const template = (name) => readFileSync(new URL(`../../templates/${name}`, impor
 export function renderFiles({ owner, existing = new Set(), config, force = false }) {
   const defs = [
     ['.github/workflows/agent.yml', template('agent.yml').replaceAll('OWNER', owner)],
+    ['.github/workflows/agent-check.yml', template('agent-check.yml')],
     ['.github/workflows/close-merged.yml', template('close-merged.yml').replaceAll('OWNER', owner)],
     ['.github/ISSUE_TEMPLATE/agent-task.md', template('agent-task.md')],
     ['agent.config.json', `${JSON.stringify(config, null, 2)}\n`],

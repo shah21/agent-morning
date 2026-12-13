@@ -54,7 +54,7 @@ if (files.has('agent.config.json')) {
     process.exit(1);
   }
 }
-const existing = new Set(['.github/workflows/agent.yml', '.github/workflows/close-merged.yml', '.github/ISSUE_TEMPLATE/agent-task.md', 'agent.config.json'].filter((p) => existsSync(join(projectDir, p))));
+const existing = new Set(['.github/workflows/agent.yml', '.github/workflows/agent-check.yml', '.github/workflows/close-merged.yml', '.github/ISSUE_TEMPLATE/agent-task.md', 'agent.config.json'].filter((p) => existsSync(join(projectDir, p))));
 for (const f of renderFiles({ owner, existing, config, force: values.force })) {
   if (f.skipped) {
     step(true, `${f.path} already exists (use --force to overwrite)`);
