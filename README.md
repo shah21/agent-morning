@@ -4,6 +4,14 @@ Runs one pre-planned coding task per GitHub Actions run with Claude Code, re-ver
 
 Design: `docs/design.md`
 
+## Set up with the wizard
+
+Inside your project folder, run:
+
+    npx github:shah21/agent-morning setup
+
+It opens a page on your computer that walks you through setup: Claude proposes your install and test commands, your Claude sign-in is saved as a repo secret (no one sees it, not even the wizard), a setup pull request proves the commands on GitHub, and your first task is queued. It needs the GitHub CLI (`gh`) and Claude Code (`claude`), both signed in, and a project that is already on GitHub.
+
 ## Add to a project
 
 Quickest: `node harness/bootstrap.mjs --repo owner/name --project <dir>` does steps 1 to 5 and the verification in step 6 (details and the mistakes it checks for: `docs/bootstrap.md`). By hand:
