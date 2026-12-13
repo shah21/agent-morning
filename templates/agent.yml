@@ -1,0 +1,55 @@
+name: agent
+
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+  # Resumes tasks paused by usage limits (label agent:waiting). Hourly at :30,
+  # 16:30–02:30 UTC (move it to your night); each check that finds nothing ends in
+  # seconds but bills one Actions minute, so keep the window narrow.
+  schedule:
+    - cron: '30 16-23,0-2 * * *'
+
+# One select → run → publish chain at a time per repository.
+concurrency:
+  group: agent-${{ github.repository }}
+  cancel-in-progress: false
+
+# Keep harness_ref equal to the @ref in `uses:` below.
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+jobs:
+  agent:
+    if: github.event_name != 'issues' || github.event.label.name == 'agent'
+    uses: shah21/agent-morning/.github/workflows/run-task.yml@v0.1.0
+    with:
+      harness_repo: shah21/agent-morning
+      harness_ref: v0.1.0
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      # Optional: a second account used when the first runs out of usage.
+      CLAUDE_CODE_OAUTH_TOKEN_2: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN_2 }}
+      # Optional: tasks that change a separate target repository (README, "Target repositories").
+      # TARGET_READ_TOKEN: ${{ secrets.TARGET_READ_TOKEN }}
+      # TARGET_PUSH_TOKEN: ${{ secrets.TARGET_PUSH_TOKEN }}
+
+  # Read-only investigations of issues labelled `debug`. Runs after the `agent` job so the
+  # two never run in parallel; `always()` lets it run when the `agent` job was skipped.
+  # Only the repository owner's own label starts a run. For an organisation-owned repository
+  # `repository_owner` is the organisation, never a user: replace the `sender` check with your own.
+  debug:
+    needs: agent
+    if: ${{ always() && (github.event_name != 'issues' || (github.event.label.name == 'debug' && github.event.sender.login == github.repository_owner)) }}
+    uses: shah21/agent-morning/.github/workflows/run-debug.yml@v0.1.0
+    with:
+      harness_repo: shah21/agent-morning
+      harness_ref: v0.1.0
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      CLAUDE_CODE_OAUTH_TOKEN_2: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN_2 }}
+      # Optional: investigate a separate target repository (README, "Debug runs").
+      # TARGET_READ_TOKEN: ${{ secrets.TARGET_READ_TOKEN }}

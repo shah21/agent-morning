@@ -1,0 +1,10 @@
+#!/bin/sh
+# Stops a commit whose message mentions a name from the private names list.
+. "$(dirname "$0")/lib.sh"
+[ -s "$PATTERNS" ] || exit 0
+hits=$(grep -v '^#' "$1" | grep -niF -f "$PATTERNS" | cut -d: -f1 | tr '\n' ' ')
+if [ -n "$hits" ]; then
+  echo "✗ Commit stopped: the commit message mentions a private work or personal name (line ${hits% })." >&2
+  echo "  Remove it and commit again." >&2
+  exit 1
+fi

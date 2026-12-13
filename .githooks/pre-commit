@@ -1,0 +1,22 @@
+#!/bin/sh
+# Stops a commit whose staged files, or their paths, mention a name from the private names list.
+. "$(dirname "$0")/lib.sh"
+[ -s "$PATTERNS" ] || exit 0
+found=0
+while IFS= read -r f; do
+  [ -n "$f" ] || continue
+  if printf '%s\n' "$f" | grep -qiF -f "$PATTERNS"; then
+    echo "  $f (file path)" >&2; found=1
+  fi
+  hits=$(git show ":$f" 2>/dev/null | grep -nIiF -f "$PATTERNS" | cut -d: -f1 | tr '\n' ' ')
+  if [ -n "$hits" ]; then
+    echo "  $f, line ${hits% }" >&2; found=1
+  fi
+done <<LIST
+$(git diff --cached --name-only --diff-filter=ACMR)
+LIST
+if [ "$found" = 1 ]; then
+  echo "✗ Commit stopped: the files above mention a private work or personal name." >&2
+  echo "  Remove it, stage the change, and commit again." >&2
+  exit 1
+fi
