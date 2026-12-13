@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agent-morning setup</title>
+<meta name="claude:search" content="A minimalist clickable mock of agent-morning setup, a local onboarding wizard for an AI coding-agent harness: Claude proposes install and test commands, a setup pull request proves them on GitHub, then the first task is queued.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, minimal · IDEA a quiet setup you drive · PICTURE the live config file being written
+   COLOUR white/near-black, ink as the only accent, green/amber for status only · TYPE Inter + JetBrains Mono
+   LAYOUT thin track on top; step left, sticky file preview right; phone: bar, preview under the step */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e0e0f);--ink:light-dark(#111111,#ededed);--muted:light-dark(#737373,#8f8f8f);
+  --line:light-dark(#ececec,#232325);--soft:light-dark(#f7f7f7,#161618);--acc:var(--ink);--acc-ink:var(--ink);
+  --acc-soft:light-dark(#f3f3f3,#1c1c1e);--ok:light-dark(#127a3a,#4fd283);--ok-soft:light-dark(#e8f6ed,#10261a);
+  --warn:light-dark(#a35a00,#ffb44d);--warn-soft:light-dark(#fff4e0,#2b1f0b);--bad:light-dark(#c8201b,#ff7066);
+  --code:var(--soft);--code-ink:var(--ink)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+code,.mono,pre,input.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+code{font-size:13px;background:var(--soft);border:1px solid var(--line);padding:1px 6px;border-radius:6px}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.inner{max-width:1240px;margin:0 auto}
+.mockbar{background:var(--soft);color:var(--muted);font-size:12px;text-align:center;padding:5px 16px}
+header{border-bottom:1px solid var(--line)}
+header .inner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px}
+.brand{font:600 15px/1 Inter,sans-serif;letter-spacing:-.01em}
+.brand b{color:var(--muted);font-weight:400}
+.url{font-size:13px;color:var(--muted);margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.url .mono{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+/* track */
+.track{padding-block:22px 8px}
+.stations{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+.rail{position:absolute;left:calc(100%/10);right:calc(100%/10);top:14px;height:2px;background:var(--line);border-radius:4px}
+.rail i{display:block;height:100%;width:0;background:var(--acc);border-radius:4px;transition:width .5s}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;padding:0}
+.st .n{width:30px;height:30px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:13px;transition:.3s}
+.st.done .n{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.st.on{color:var(--ink);font-weight:600}.st.on .n{border-color:var(--acc);color:var(--acc-ink);box-shadow:none}
+.mbar{display:none}
+@media(max-width:640px){.stations{display:none}.mbar{display:block}.mbar .t{display:flex;justify-content:space-between;font-size:14px}.mbar .b{height:4px;background:var(--line);border-radius:4px;margin-top:8px}.mbar .b i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .5s}}
+/* main */
+main .inner{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);padding-block:20px 60px;align-items:start}
+@media(max-width:900px){main .inner{grid-template-columns:minmax(0,1fr)}}
+h1{font:600 clamp(24px,3vw,30px)/1.2 Inter,sans-serif;letter-spacing:-.025em;margin:0 0 6px}
+.lede{color:var(--muted);margin:0 0 20px;max-width:62ch}
+h3{font-size:15px;margin:26px 0 10px;display:flex;align-items:center;gap:10px}
+h3 .k{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);color:var(--muted);display:grid;place-items:center;font-size:12px}
+.pane{display:none}.pane.show{display:block}
+.btn{display:inline-flex;align-items:center;gap:8px;font:500 14px/1 Inter,sans-serif;padding:11px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}.btn.pri:hover{opacity:.85}
+.btn.sm{padding:7px 12px;font-size:14px;min-height:36px}
+.btn:disabled{opacity:.45;cursor:default}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
+.repos{display:grid;gap:10px}
+.repo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;text-align:left;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.repo:hover{border-color:var(--muted)}
+.repo.sel{border-color:var(--ink)}
+.repo .ico{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font:500 13px Inter;color:var(--muted);background:var(--soft)!important;border:1px solid var(--line);grid-row:span 2}
+.repo .nm{font-weight:600}.repo .meta{font-size:14px;color:var(--muted)}
+.repo .here{grid-row:span 2;font-size:12px;color:var(--muted)}
+.rcard{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.rcard .top{display:flex;align-items:center;gap:14px;padding:16px 18px}
+.rcard .gh{width:28px;height:28px;flex:none;color:var(--ink)}
+.rcard .nm{font:600 16px/1.3 'JetBrains Mono',ui-monospace,monospace;overflow-wrap:anywhere}
+.rcard .nm .o{color:var(--muted);font-weight:500}
+.rcard .sub{font-size:13px;color:var(--muted);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rcard .sub .mono{font-size:12.5px}
+.rcard .pill{margin-left:auto;flex:none;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.rcard .checks{display:flex;gap:6px 22px;flex-wrap:wrap;padding:11px 18px;border-top:1px solid var(--line);background:var(--soft);font-size:14px}
+.rcard .checks>span{display:inline-flex;align-items:center;gap:6px}
+.reads{border-left:2px solid var(--line);padding-left:14px;display:grid;gap:6px}
+.reads div{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;opacity:0;transform:translateX(-4px);transition:.3s}
+.reads div.show{opacity:1;transform:none}
+.reads span{color:var(--muted)}
+.cmd{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.cmd label{font-weight:600;font-size:14px}
+.cmd input{width:100%;font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.cmd input:focus{outline:none;border-color:var(--acc)}
+.cmd small{grid-column:2;font-size:13px;color:var(--muted)}
+.res{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:11px 0;border-bottom:1px solid var(--line)}
+.res .ic{font-weight:700;padding-top:1px;text-align:center}
+.res .t{font-size:13px;color:var(--muted);white-space:nowrap}
+.res .sub{grid-column:2 / -1;font-size:14px;color:var(--muted)}
+.err{grid-column:2 / -1;background:var(--soft);color:var(--bad);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12.5px;margin:6px 0 0;white-space:pre-wrap;overflow-x:auto}
+.fixes{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.typed{grid-column:2 / -1;display:flex;gap:8px;margin-top:8px}
+.typed input{flex:1;font-size:13px;padding:8px 10px;border:1.5px solid var(--acc);border-radius:8px;background:var(--soft);color:var(--ink)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px}
+@keyframes s{to{transform:rotate(360deg)}}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.acc{background:var(--acc-soft);color:var(--muted)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{text-align:left;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.opt.sel{border-color:var(--ink)}
+.opt[disabled]{opacity:.5;cursor:not-allowed}
+.opt b{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.opt p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.callout{margin-top:16px;font-size:14px;color:var(--muted)}
+.big{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:4px 0}
+.tl{display:grid;gap:12px;margin-top:20px;border-left:1px solid var(--line);padding-left:18px}
+.tl div{position:relative;color:var(--muted)}
+.tl div::before{content:"";position:absolute;left:-23px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.tl div.on{color:var(--ink)}.tl div.on::before{background:var(--ink);border-color:var(--ink)}
+textarea{width:100%;min-height:80px;font:inherit;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);margin-top:12px}
+/* file preview */
+aside{position:sticky;top:16px}
+.file{background:var(--code);color:var(--code-ink);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.file .hd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.file .hd .mono{font-size:13px}.file .hd .tag{margin-left:auto}
+.file pre{margin:0;padding:14px;font-size:13px;line-height:1.6;overflow-x:auto;min-height:220px}
+.file .ln{display:block;border-radius:4px;padding:0 4px;margin:0 -4px}
+.file .ln.new{animation:flash 1.6s ease-out}
+@keyframes flash{0%{background:light-dark(#e6e6e6,#2a2a2d)}100%{background:transparent}}
+.jk{color:var(--ink)}.js{color:var(--muted)}.jp{color:var(--muted)}
+.others{margin-top:12px;border:1px solid var(--line);border-radius:12px;font-size:13px}
+.others div{display:flex;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.others div:last-child{border:0}
+.others .a{color:var(--muted)}.others .m{color:var(--muted)}
+.others span.w{margin-left:auto;color:var(--muted);font-family:Inter,sans-serif;text-align:right}
+.asidecap{font-size:13px;color:var(--muted);margin:10px 2px 0}
+/* intro */
+#intro{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:9;padding:16px}
+.term{width:min(660px,100%);background:#111;color:#d4d4d4;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.term .bar{padding:10px 14px;display:flex;gap:7px;border-bottom:1px solid #222}
+.term .bar i{width:10px;height:10px;border-radius:50%;background:#333;display:block}
+.term pre{margin:0;padding:18px;min-height:210px;white-space:pre-wrap;font-size:13.5px}
+.g{color:#e5e5e5}.d{color:#7a7a7a}.c{color:#fff;text-decoration:underline}
+.src{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
+@media(max-width:560px){.src{grid-template-columns:minmax(0,1fr)}}
+.src .opt b{font-weight:500}
+.state{display:grid;gap:2px;margin-top:14px}
+.state .res{grid-template-columns:26px minmax(0,1fr) auto}
+.form{display:grid;gap:14px}
+.form label{font-size:14px;font-weight:500;display:block;margin-bottom:6px}
+.form input[type=text]{width:100%;font:15px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.form textarea{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;padding:7px 12px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);cursor:pointer}
+.chip.sel{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px}
+.consent{border:1px solid var(--line);border-radius:10px;padding:16px}
+.consent ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+.consent .no{font-size:14px;color:var(--muted);margin-top:10px}
+.scen{display:flex;gap:8px;justify-content:center;margin:0 0 14px;flex-wrap:wrap}
+.okline{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:14px;color:var(--muted);margin-top:12px}
+.okline b{font-weight:500;color:var(--ink)}
+.okline details{width:100%}
+.okline summary{cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:3px;list-style:none;display:inline}
+.okline summary::-webkit-details-marker{display:none}
+.okline details p{margin:6px 0 0;max-width:62ch}
+.callbox{margin-top:18px;border:1px solid var(--warn);border-radius:10px;padding:14px 16px;background:var(--warn-soft)}
+.callbox b{display:block}
+.callbox p{margin:4px 0 12px;font-size:14px;color:var(--muted)}
+.ask{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.ask p{margin:4px 0 12px;font-size:14px;color:var(--muted)}
+.callbox .acts{display:flex;gap:8px;flex-wrap:wrap}
+.tip{position:relative;display:inline-flex;vertical-align:-3px;margin-left:4px}
+.tip button{width:18px;height:18px;padding:0;border:0;background:none;color:var(--muted);cursor:help;display:grid;place-items:center}
+.tip button:hover,.tip button:focus-visible{color:var(--ink);outline:none}
+.tip [role=tooltip] code{background:color-mix(in srgb,currentColor 12%,transparent);border:0;padding:1px 5px;border-radius:4px;color:inherit;font-size:12px;overflow-wrap:anywhere}
+.tip [role=tooltip]{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:min(460px,86vw);text-wrap:balance;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.65;padding:10px 12px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+.tip:hover [role=tooltip],.tip:focus-within [role=tooltip]{opacity:1}
+@media(max-width:560px){.tip [role=tooltip]{left:auto;right:-8px;transform:none}}
+.muted{color:var(--muted)}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer;padding:0}
+.link:hover{color:var(--ink)}
+a.btn{text-decoration:none}
+.c2-helper{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.c2-helper .t{flex:1;font-size:14px;color:var(--muted);min-width:200px}
+.c2-reads{margin:12px 0 0;display:grid;gap:4px;font-size:13px}
+.c2-reads div{display:grid;grid-template-columns:16px minmax(0,auto) 1fr;gap:10px;align-items:baseline;opacity:0;transform:translateY(3px);transition:.25s}
+.c2-reads div.show{opacity:1;transform:none}
+.c2-reads .f{font-family:"JetBrains Mono",monospace;color:var(--ink)}
+.c2-reads .w{color:var(--muted)}
+.c2-form{margin-top:22px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.c2-row{display:grid;grid-template-columns:100px minmax(0,1fr);gap:4px 12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.c2-row:first-child{border-top:0}
+.c2-row label{font-size:14px;color:var(--muted)}
+.c2-row label small{display:block;font-size:11.5px;line-height:1.3}
+.c2-row input{width:100%;font-size:13.5px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.c2-row input:focus{outline:none;border-color:var(--muted)}
+.c2-row input.fill{animation:c2f .7s}
+@keyframes c2f{from{background:var(--soft)}}
+.c2-row .src{grid-column:2;font-size:12px;color:var(--muted)}
+.c2-add{padding:10px 14px;border-top:1px solid var(--line);font-size:13px}
+.ntip{position:relative;display:inline-flex}
+#next:disabled{pointer-events:none}
+.ntip [role=tooltip]{position:absolute;right:0;bottom:calc(100% + 8px);white-space:nowrap;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 12px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+@media(max-width:560px){.c2-row{grid-template-columns:1fr}.c2-row .src{grid-column:1}}
+.also{margin-top:22px;border:1px solid var(--line);border-radius:12px;overflow:visible}
+.also-h{font-size:13px;color:var(--muted);padding:10px 16px;border-bottom:1px solid var(--line)}
+.also-r{display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;padding:12px 16px;border-top:1px solid var(--line);font-size:14px;align-items:start}
+.also-h+.also-r{border-top:0}
+.also-r .k{color:var(--muted)}
+.also-r .v{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.also-r .d{flex-basis:100%;font-size:13px;color:var(--muted);margin-top:2px}
+.lbl{display:inline-flex;align-items:center;gap:6px;font:500 12px/1 Inter;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.lbl::before{content:"";width:7px;height:7px;border-radius:50%;background:#8250df}
+.also-r .d .lbl{padding:2px 7px;font-size:11.5px}
+.heads .also-h{color:var(--warn)}.heads .also-r{grid-template-columns:minmax(0,1fr)}.heads .also-r b{font-weight:500}.heads .also-r .d{margin-top:2px}
+.also .more{width:auto;height:auto;font:500 12px Inter;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="intro"><div style="width:min(660px,100%)">
+  <h1 style="text-align:center">One line to get started</h1>
+  <p class="lede" style="text-align:center;margin-inline:auto">Sam runs this one line in the project folder.</p>
+  <p class="muted" style="text-align:center;font-size:12px;margin-bottom:8px">Mock only, pretend Sam runs it: <button class="chip sel" data-t="inside" style="padding:2px 10px;font-size:12px">in the project</button> <button class="chip" data-t="outside" style="padding:2px 10px;font-size:12px">outside a project</button> <button class="chip" data-t="nogh" style="padding:2px 10px;font-size:12px">not on GitHub</button></p>
+  <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre id="tty"></pre></div>
+  <p style="text-align:center;margin-top:18px"><button class="btn pri" id="openWiz" style="visibility:hidden">Open setup →</button></p>
+</div></div>
+
+<div class="mockbar">Mock · pretend this folder is: <button class="chip sel" data-m="next" style="padding:2px 10px;font-size:12px">Next.js</button> <button class="chip" data-m="rust" style="padding:2px 10px;font-size:12px">Rust</button> <button class="chip" data-m="py" style="padding:2px 10px;font-size:12px">Python</button></div>
+<header class="gut"><div class="inner"><div class="brand">agent<b>-</b>morning</div><span class="tag acc">setup</span>
+  <div class="url"><span class="mono">localhost:4321/setup</span>Runs on your computer · uses your GitHub and Claude logins</div></div></header>
+
+<section class="track gut"><div class="inner">
+  <div class="stations" id="stations"><div class="rail"><i id="rail"></i></div></div>
+  <div class="mbar"><div class="t"><b id="mName"></b><span class="muted" id="mNum"></span></div><div class="b"><i id="mFill"></i></div></div>
+</div></section>
+
+<main class="gut"><div class="inner">
+<div>
+  <section class="pane">
+    <h1>Set up agent-morning on <span id="s1name">habit-tracker</span></h1>
+    <p class="lede">You're signed in to GitHub as <b>sam-dev</b>.</p>
+    <div id="vHere">
+      <div class="repos" id="hereCard"></div>
+      <div class="state" id="gitState"></div>
+    </div>
+  </section>
+
+  <section class="pane">
+    <h1>How should agent-morning install and test <span id="repoName" style="white-space:nowrap"></span>?</h1>
+    <p class="lede" id="s2lede">Claude runs these on GitHub Actions for every task, to install your project and make sure its changes don't break anything.</p>
+    <div class="c2-helper"><button class="btn pri" id="fillBtn">✦ Fill in with Claude</button><span class="t" id="helperT"></span></div>
+    <p style="margin:10px 0 0 4px;font-size:13px" id="manualP" hidden><button class="link" id="manualBtn">Enter them manually</button></p>
+    <div id="readBox" hidden><div class="c2-reads" id="c2reads"></div></div>
+    <div id="formArea" hidden><div class="c2-form" id="c2form"></div></div>
+  </section>
+
+  <section class="pane">
+    <h1>Connect your Claude account</h1>
+    <p class="lede">Tasks use your own Claude plan. Your sign-in is saved privately in your GitHub repo, so no one else sees it, not even this setup.</p>
+    <div class="big" id="claudeRow"><button class="btn pri" id="claudeBtn">Connect Claude</button><span class="muted">Opens the Claude sign-in in your browser.</span></div>
+    <p class="callout">If you hit your Claude usage limit, the task waits and starts over automatically later.</p>
+  </section>
+
+  <section class="pane">
+    <h1>Add it to your repo</h1>
+    <p class="lede">Setup adds the files on the right through a pull request. Merge it on GitHub to finish.</p>
+    <div class="big" id="prRow"><button class="btn pri" id="prBtn">Open pull request</button></div>
+    <div class="also"><div class="also-h">Setup also changes these GitHub settings</div><div class="also-r"><span class="k">Labels</span><span class="v"><span class="lbl">agent</span><span class="lbl">agent:opus</span><span class="lbl">agent:running</span><span class="tip"><button type="button" class="more" aria-describedby="lblTip">+8 more</button><span role="tooltip" id="lblTip"><code>agent:ready</code> <code>agent:blocked</code> <code>agent:waiting</code> <code>debug</code> <code>agent:debug-done</code> <code>agent:review-open</code> <code>review</code> <code>agent:review-done</code></span></span><span class="d">Add <span class="lbl">agent</span> to an issue to start a task. The rest show its status.</span></span></div><div class="also-r"><span class="k">Actions</span><span class="v">Allowed to open pull requests<span class="tip"><button type="button" aria-label="More" aria-describedby="prTip"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4" stroke-linecap="round"/><circle cx="8" cy="4.9" r=".8" fill="currentColor" stroke="none"/></svg></button><span role="tooltip" id="prTip">Tasks run on GitHub Actions in your repo.</span></span></span></div><div class="also-r"><span class="k">Secrets</span><span class="v"><code>CLAUDE_CODE_OAUTH_TOKEN</code><span class="muted" style="font-size:13px">saved in the Claude step</span></span></div></div>
+    <div class="also heads" id="headsUp"></div>
+  </section>
+
+  <section class="pane">
+    <h1>You're set. Give it something to do.</h1>
+    <p class="lede">You write a task as a GitHub issue. Claude answers with a pull request.</p>
+    <div class="opts" id="firstOpts">
+      <button class="opt sel" data-k="sample"><b>Try a sample task</b><p id="sampleText"></p></button>
+    </div>
+    <div id="doneBox" hidden>
+      <div class="consent" style="margin-top:20px">
+        <div class="muted" style="font-size:13px">Your task is queued</div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px">
+          <a class="mono" id="issueLink" href="#" style="color:var(--ink);font-size:14px;overflow-wrap:anywhere"></a>
+          <button class="btn sm" id="copyBtn">Copy link</button><a class="btn sm pri" href="#" id="openIssue">Open issue</a>
+        </div>
+        <p class="no">GitHub will notify you as it moves along. You don't need to keep this page open.</p>
+      </div>
+      <h3>What happens next</h3>
+      <div class="tl">
+        <div class="on">Waiting · tasks run one at a time</div>
+        <div>Working · Claude writes the change</div>
+        <div>Checking · your commands run again on the result</div>
+        <div>Done · a pull request, or a comment saying what blocked it</div>
+      </div>
+      <p class="callout">You can close this tab and press Ctrl+C in the terminal. Next time, skip setup: add the <code>agent</code> label to any issue.</p>
+    </div>
+  </section>
+
+  <div class="nav"><button class="btn" id="prev">← Back</button><span class="ntip" id="nextWrap"><button class="btn pri" id="next">Continue →</button></span></div>
+</div>
+
+<aside>
+  <div class="file"><div class="hd"><span class="mono">agent.config.json</span><span class="tag acc" id="fileState">draft</span></div><pre id="json"></pre></div>
+  <div class="others" id="others"></div>
+  <p class="asidecap">These files will be added to your repo.</p>
+</aside>
+</div></main>
+
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STEPS=['Project','Install & test','Claude','Review','First task'];
+const STACKS={
+ next:{repo:'habit-tracker',label:'Next.js · pnpm',col:'#151312',abbr:'N',sample:'"Add a /health page". Takes about 10 minutes.',
+  reads:[['package.json','test, lint and build scripts'],['pnpm-lock.yaml','uses pnpm'],['.github/workflows/ci.yml','CI runs a typecheck'],['vercel.json','deploys on Vercel'],['README.md','says to copy .env.example to .env.local']],
+  extra:['prisma/schema.prisma','The build runs prisma generate, so it may need a database URL.','needs DATABASE_URL'],
+  cmds:[['install','pnpm install --frozen-lockfile','pnpm-lock.yaml'],['test','pnpm test','package.json'],['typecheck','pnpm exec next typegen && pnpm exec tsc --noEmit','ci.yml'],['lint','pnpm lint','package.json'],['build','pnpm build','package.json']],
+  notes:[['.gitignore hides .env.example','Your .env* rule also matches the example file, so Claude can\'t add new settings to it.','Stop hiding it',{file:['.gitignore','keep .env.example']}],['Vercel will build a preview for every task','Each task pushes code, and Vercel builds it before you\'ve even looked.','Skip task previews',{file:['vercel.json','skip agent/* previews']}]]},
+ rust:{repo:'ferris-cli',label:'Rust · cargo',col:'#c2410c',abbr:'R',sample:'"Add a --version flag". Takes about 15 minutes.',
+  reads:[['Cargo.toml','a command-line app with a build script'],['Cargo.lock','versions are locked'],['rust-toolchain.toml','Rust 1.83'],['Makefile','make check runs fmt, clippy and tests'],['README.md','says tests need sqlite3']],
+  extra:['build.rs','Cargo.toml has a build script, which may need system libraries.','links the system sqlite3'],
+  cmds:[['install','cargo fetch --locked','Cargo.lock'],['format','cargo fmt --check','Makefile'],['lint','cargo clippy --locked --all-targets -- -D warnings','Makefile'],['test','cargo test --locked','Makefile'],['build','cargo build --locked','Cargo.toml']],
+  notes:[['Tests need sqlite3','Your README says so. Tasks run on Linux, which may not have it installed.',null,null]]},
+ py:{repo:'budget-bot',label:'Python · uv',col:'#1d4ed8',abbr:'Py',sample:'"Add a /ping command". Takes about 10 minutes.',
+  reads:[['pyproject.toml','uses uv, pytest, ruff and mypy'],['uv.lock','versions are locked'],['docker-compose.yml','has a Postgres service'],['README.md','says to start docker compose before tests']],
+  extra:['tests/conftest.py','The tests seem to need a database. This file sets them up.','connects to Postgres on localhost:5432, reads BOT_TOKEN'],
+  cmds:[['install','uv sync --frozen','uv.lock'],['lint','uv run ruff check','pyproject.toml'],['typecheck','uv run mypy src','pyproject.toml'],['test','uv run pytest','pyproject.toml']],
+  notes:[['Tests need BOT_TOKEN','Your tests read it from .env, which Claude doesn\'t have. A fake value is enough for tests.','Use a fake test value',{env:['BOT_TOKEN','test-token']}]]},
+};
+let scen='inside',src='here',made=false,stack='next',step=0,ranFor=null,cfg=null,prev=new Set(),extraFiles=[],verified=false;
+
+/* stations */
+$('#stations').insertAdjacentHTML('beforeend',STEPS.map((s,k)=>`<button class="st" data-i="${k}"><span class="n">${k+1}</span>${s}</button>`).join(''));
+
+/* config preview */
+function resetCfg(){const S=STACKS[stack];cfg={install:null,setup:null,env:{},checks:{}};extraFiles=[];verified=false;prev=new Set();renderFile()}
+function cfgFromInputs(){const S=STACKS[stack];cfg.install=null;cfg.checks={};
+  $$('#cmds input').forEach(inp=>{const n=inp.dataset.n;if(n==='install')cfg.install=inp.value;else cfg.checks[n]=inp.value});renderFile()}
+function renderFile(){const L=[];const k=s=>`<span class="jk">"${esc(s)}"</span>`,v=s=>`<span class="js">"${esc(s)}"</span>`,p=s=>`<span class="jp">${s}</span>`;
+  const top=[];if(cfg.install)top.push(['install',cfg.install]);if(cfg.setup)top.push(['setup',cfg.setup]);
+  L.push(['{','open']);
+  const blocks=[];top.forEach(([a,b])=>blocks.push([[`  ${k(a)}${p(':')} ${v(b)}`,a]]));
+  const envK=Object.keys(cfg.env);if(envK.length)blocks.push([[`  ${k('env')}${p(': {')}`,'env'],...envK.map((e,j)=>[`    ${k(e)}${p(':')} ${v(cfg.env[e])}${j<envK.length-1?p(','):''}`,'env.'+e]),[`  ${p('}')}`,'env}']]);
+  const ch=Object.keys(cfg.checks);if(ch.length)blocks.push([[`  ${k('checks')}${p(': {')}`,'checks'],...ch.map((c,j)=>[`    ${k(c)}${p(':')} ${v(cfg.checks[c])}${j<ch.length-1?p(','):''}`,'c.'+c+'='+cfg.checks[c]]),[`  ${p('}')}`,'checks}']]);
+  blocks.forEach((b,bi)=>{b.forEach((ln,li)=>{let t=ln[0];if(li===b.length-1&&bi<blocks.length-1)t+=p(',');L.push([t,ln[1]+(ln[1]==='install'||ln[1]==='setup'?'='+cfg[ln[1]]:'')])})});
+  L.push(['}','close']);
+  const now=new Set(L.map(l=>l[1]));
+  $('#json').innerHTML=L.length<=2?p('// Your install and test commands will appear here'):L.map(([t,id])=>`<span class="ln${prev.size&&!prev.has(id)?' new':''}">${t}</span>`).join('\n');
+  prev=now;
+  $('#fileState').textContent=verified?'tested':'draft';$('#fileState').className='tag '+(verified?'ok':'acc');
+  const files=[['a','agent.config.json','your commands'],['a','.github/workflows/agent.yml','runs tasks'],['a','.github/workflows/close-merged.yml','closes issues on merge'],['a','.github/ISSUE_TEMPLATE/agent-task.md','task template'],['a','.agent-morning/plans/first-task.md','your first task'],...extraFiles.map(f=>['m',f[0],f[1]])];
+  $('#others').innerHTML=files.map(([t,f,w])=>`<div><span class="${t}">${t==='a'?'+':'~'}</span><span class="mono">${esc(f)}</span><span class="w">${esc(w)}</span></div>`).join('')}
+function apply(fx){if(fx.setup)cfg.setup=fx.setup;if(fx.env)cfg.env[fx.env[0]]=fx.env[1];if(fx.file)extraFiles.push(fx.file);renderFile()}
+
+/* repos */
+if($('#repos'))$('#repos').innerHTML=Object.entries(STACKS).map(([key,s])=>`<button class="repo${key===stack?' sel':''}" data-k="${key}"><span class="ico" style="background:${s.col}">${s.abbr}</span><span class="nm">sam-dev/${s.repo}</span>${key==='next'?'<span class="here">this folder</span>':'<span></span>'}<span class="meta">${s.label} · private</span></button>`).join('');
+$$('#repos .repo').forEach(r=>r.onclick=()=>{$$('#repos .repo').forEach(x=>x.classList.remove('sel'));r.classList.add('sel');if(stack!==r.dataset.k){stack=r.dataset.k;ranFor=null;resetCfg()}});
+
+/* step 2 */
+const ok='<span style="color:var(--ok)">✓</span>';
+const TIP2=`<span class="tip"><button type="button" aria-label="What Claude reads" aria-describedby="consentTip"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4" stroke-linecap="round"/><circle cx="8" cy="4.9" r=".8" fill="currentColor" stroke="none"/></svg></button><span role="tooltip" id="consentTip">Claude never reads <code>.env*</code> files, keys, or anything git ignores.</span></span>`;
+const ROWS=[['install','Install','gets the project ready'],['test','Test','runs your tests'],['typecheck','Typecheck',''],['format','Format',''],['lint','Lint',''],['build','Build','']];
+let vals={},srcs={},merged=false,connected=false;
+const c2ok=()=>!!(vals.install||'').trim()&&!!(vals.test||'').trim();
+function gate(){const lock=(step===1&&!c2ok())||(step===2&&!connected)||(step===3&&!merged);$('#next').disabled=lock;$('#nextWrap').classList.toggle('lock',lock)}
+function syncCfg(){cfg.install=(vals.install||'').trim()||null;cfg.checks={};ROWS.forEach(([k])=>{if(k!=='install'&&(vals[k]||'').trim())cfg.checks[k]=vals[k].trim()});renderFile();gate()}
+function startHealth(){if(ranFor===stack)return gate();ranFor=stack;resetCfg();vals={};srcs={};const S=STACKS[stack];
+  $('#repoName').textContent=S.repo;$('#fillBtn').disabled=false;
+  $('#helperT').innerHTML=`Reads ${S.reads.length} setup files, like <span class="mono">${esc(S.reads[0][0])}</span>${TIP2}`;
+  $('#manualP').hidden=true;$('#readBox').hidden=true;$('#c2reads').innerHTML='';$('#formArea').hidden=true;renderForm();gate()}
+function renderForm(){const shown=ROWS.filter(([k])=>k==='install'||k==='test'||vals[k]!==undefined);
+  const nx=ROWS.find(([k])=>vals[k]===undefined&&k!=='install'&&k!=='test');
+  $('#c2form').innerHTML=shown.map(([k,l,h])=>`<div class="c2-row"><label for="c-${k}">${l}${h?`<small>${h}</small>`:''}</label><input class="mono" id="c-${k}" data-k="${k}" value="${esc(vals[k]??'')}" placeholder="${k==='install'?'e.g. npm install':k==='test'?'e.g. npm test':''}">${srcs[k]?`<span class="src">from ${esc(srcs[k])}</span>`:''}</div>`).join('')
+    +(false&&nx?`<div class="c2-add"><button class="link" id="addBtn">+ Add a command</button> <span class="muted">(typecheck, lint, build…)</span></div>`:'');
+  $$('#c2form input').forEach(i=>i.oninput=()=>{vals[i.dataset.k]=i.value;syncCfg()});
+  if(false&&nx)$('#addBtn').onclick=()=>{vals[nx[0]]='';renderForm();$('#c-'+nx[0]).focus()}}
+$('#manualBtn').onclick=()=>{$('#formArea').hidden=false;$('#manualP').hidden=true;$('#c-install').focus()};
+$('#fillBtn').onclick=()=>{const S=STACKS[stack];$('#fillBtn').disabled=true;$('#manualP').hidden=true;$('#helperT').innerHTML='<span class="spin"></span> Claude is reading your setup files…';$('#readBox').hidden=false;
+  S.reads.forEach(([f,w],k)=>{const d=document.createElement('div');d.innerHTML=`${ok}<span class="f">${esc(f)}</span><span class="w">${esc(w)}</span>`;$('#c2reads').appendChild(d);setTimeout(()=>d.classList.add('show'),250+k*330)});
+  setTimeout(()=>{if(ranFor!==stack)return;S.cmds.forEach(([n,c,sr])=>{vals[n]=c;srcs[n]=sr});$('#formArea').hidden=false;renderForm();$$('#c2form input').forEach(i=>{if(i.value)i.classList.add('fill')});
+    $('#helperT').innerHTML=`${ok} Filled in from ${S.reads.length} files. Change anything that looks wrong.`;syncCfg()},250+S.reads.length*330+250)};
+
+/* step 1: source */
+function setStack(k){if(stack!==k){stack=k;ranFor=null;resetCfg()}$$('.mockbar .chip').forEach(c=>c.classList.toggle('sel',c.dataset.m===k));renderStep1();go(0)}
+$$('.mockbar .chip').forEach(c=>c.onclick=()=>setStack(c.dataset.m));
+function renderStep1(){{const S=STACKS[stack];$('#s1name').textContent=S.repo;
+    $('#hereCard').innerHTML=`<div class="rcard"><div class="top"><svg class="gh" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><div style="min-width:0"><div class="nm"><span class="o">sam-dev/</span>${esc(S.repo)}</div><div class="sub"><span class="mono">~/code/${esc(S.repo)}</span><span>·</span><span>branch <span class="mono">main</span></span></div></div><span class="pill">Private</span></div><div class="checks"><span>${ok} <b>Repo is on GitHub</b></span><span>${ok} <b>You're an admin</b><span class="tip"><button type="button" aria-label="Why admin access is needed" aria-describedby="adminTip"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4" stroke-linecap="round"/><circle cx="8" cy="4.9" r=".8" fill="currentColor" stroke="none"/></svg></button><span role="tooltip" id="adminTip">Only repo admins can save secrets and let the agent open pull requests.</span></span></span></div></div>`;
+    $('#gitState').innerHTML=`      <div class="callbox" id="pushBox"><b>2 commits on main aren't on GitHub yet</b>
+      <p>Claude works from GitHub, not from this computer. Push them if your project needs them to build or pass its tests.</p>
+      <div class="acts"><button class="btn sm pri" id="pushBtn">Push them</button><button class="btn sm" id="skipBtn">Continue without them</button></div></div>`;
+    $('#pushBtn').onclick=()=>{$('#pushBox').outerHTML=`<div class="okline"><span>${ok} <b>2 commits pushed</b> to main</span></div>`};
+    $('#skipBtn').onclick=()=>{$('#pushBox').outerHTML=`<div class="okline"><span>Continuing without the 2 local commits.</span></div>`}}}
+
+/* other steps */
+$('#claudeBtn').onclick=()=>{$('#claudeRow').innerHTML='<span class="spin"></span><span class="muted">Waiting for you to sign in to Claude in the browser…</span>';
+  setTimeout(()=>{$('#claudeRow').innerHTML='<span class="tag ok">✓ Connected</span><span class="muted">Saved privately in your repo.</span>';connected=true;gate()},1400)};
+$('#prBtn').onclick=()=>{$('#prRow').innerHTML='<span class="spin"></span><span class="muted">Opening the pull request…</span>';
+  setTimeout(()=>{$('#prRow').innerHTML='<span class="tag acc">PR #1 open</span><span class="muted"><span class="spin"></span> Running your install and test commands on GitHub…</span>';
+    setTimeout(()=>{$('#prRow').innerHTML='<span class="tag acc">PR #1 open</span><span class="tag ok">✓ Your commands pass on GitHub</span><a class="btn sm pri" href="#" id="mergeBtn">Review and merge on GitHub ↗</a><span class="muted"><span class="spin"></span> Waiting for the merge…</span>';
+      $('#mergeBtn').onclick=e=>e.preventDefault();setTimeout(()=>{if(!$('#mergeBtn'))return;$('#prRow').innerHTML=`<span class="tag ok">✓ PR #1 merged by sam-dev</span><span class="muted">agent-morning can now take tasks on ${esc(STACKS[stack].repo)}.</span>`;$('#fileState').textContent='added';$('#fileState').className='tag ok';merged=true;gate()},3000)},2200)},1400)};
+function renderHeads(){const N=STACKS[stack].notes||[];const h=$('#headsUp');h.hidden=!N.length;
+  h.innerHTML='<div class="also-h">Heads up · also in the pull request</div>'+N.map(([t,d])=>`<div class="also-r"><span class="v"><b>${esc(t)}</b><span class="d">${esc(d)}</span></span></div>`).join('')}
+
+
+function go(n){step=Math.max(0,Math.min(4,n));$$('.pane').forEach((p,k)=>p.classList.toggle('show',k===step));
+  $$('.st').forEach((s,k)=>{s.classList.toggle('on',k===step);s.classList.toggle('done',k<step);s.querySelector('.n').textContent=k<step?'✓':k+1});
+  $('#rail').style.width=(step/4*100)+'%';$('#mFill').style.width=((step+1)/5*100)+'%';$('#mName').textContent=STEPS[step];$('#mNum').textContent=`Step ${step+1} of 5`;
+  $('#next').textContent=step===4?'Start task':'Continue →';$('#prev').style.visibility=step?'visible':'hidden';
+  $('#sampleText').textContent=STACKS[stack].sample;if(step===0)renderStep1();if(step===1)startHealth();if(step===3)renderHeads();gate();window.scrollTo({top:0,behavior:'smooth'})}
+$$('.st').forEach(s=>s.onclick=()=>go(+s.dataset.i));
+$('#prev').onclick=()=>go(step-1);
+$('#next').onclick=()=>{if(step<4)return go(step+1);const url=`https://github.com/sam-dev/${STACKS[stack].repo}/issues/2`;
+  $('#issueLink').textContent=url.replace('https://','');$('#issueLink').href=url;$('#openIssue').href=url;
+  $('#firstOpts').hidden=true;$('#doneBox').hidden=false;$('#next').textContent='Done ✓';$('#next').disabled=true;$('#prev').style.visibility='hidden'};
+$('#copyBtn').onclick=e=>{try{navigator.clipboard.writeText($('#issueLink').href)}catch(_){}e.target.textContent='Copied'};
+
+/* tooltips: shrink each box to its longest wrapped line (CSS alone keeps the max width) */
+function fitTip(t){if(!t)return;t.style.width='';const r=document.createRange();r.selectNodeContents(t);const R=[...r.getClientRects()];if(!R.length)return;
+  const w=Math.max(...R.map(x=>x.right))-Math.min(...R.map(x=>x.left));t.style.width=Math.ceil(w+24+2)+'px'}
+['pointerover','focusin'].forEach(ev=>document.addEventListener(ev,e=>{const tip=e.target.closest&&e.target.closest('.tip');if(tip)fitTip(tip.querySelector('[role=tooltip]'))}));
+/* terminal intro */
+const TERM={inside:[['<span class="g">~/code/habit-tracker</span> $ npx agent-morning setup',600],['<span class="d">✓ node 22.4.0</span>',250],['<span class="d">✓ gh 2.63.0 · signed in as sam-dev</span>',250],['<span class="d">✓ claude 2.4.1 · signed in</span>',250],['<span class="d">✓ git repo · origin github.com/sam-dev/habit-tracker</span>',250],['',100],['Setup is running at <span class="c">http://localhost:4321/setup</span>',200],['<span class="d">Opening your browser… (Ctrl+C to stop)</span>',0]],
+ outside:[['<span class="g">~/Downloads</span> $ npx agent-morning setup',600],['<span style="color:var(--bad)">✗</span> Run this inside your project folder.',200],['  <span class="c">cd path/to/your-project &amp;&amp; npx agent-morning setup</span>',0]],
+ nogh:[['<span class="g">~/code/habit-tracker</span> $ npx agent-morning setup',600],['<span class="d">✓ git repo</span>',250],['<span style="color:var(--bad)">✗</span> This project isn\'t on GitHub yet. Put it there first:',200],['  <span class="c">gh repo create --source . --private --push</span>',200],['<span class="d">Then run setup again.</span>',0]]};
+let timers=[];
+function playTerm(){timers.forEach(clearTimeout);timers=[];$('#openWiz').style.visibility='hidden';let out='',t0=300;$('#tty').innerHTML='';
+  TERM[scen].forEach(([l,d])=>{timers.push(setTimeout(()=>{out+=l+'\n';$('#tty').innerHTML=out},t0));t0+=d+250});
+  if(scen==='inside')timers.push(setTimeout(()=>$('#openWiz').style.visibility='visible',t0))}
+$$('#intro .chip').forEach(c=>c.onclick=()=>{scen=c.dataset.t;$$('#intro .chip').forEach(x=>x.classList.toggle('sel',x===c));playTerm()});
+playTerm();
+$('#openWiz').onclick=()=>{$('#intro').remove();go(0)};
+resetCfg();
+}</script></body></html>
