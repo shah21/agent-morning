@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agent-morning setup</title>
+<base href="/setup/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="gut"><div class="inner"><div class="brand">agent<b>-</b>morning</div><span class="tag acc">setup</span>
+  <div class="url"><span class="mono" id="hostName">localhost/setup</span>Runs on your computer · uses your GitHub and Claude logins</div></div></header>
+
+<section class="track gut"><div class="inner">
+  <div class="stations" id="stations"><div class="rail"><i id="rail"></i></div></div>
+  <div class="mbar"><div class="t"><b id="mName"></b><span class="muted" id="mNum"></span></div><div class="b"><i id="mFill"></i></div></div>
+</div></section>
+
+<main class="gut"><div class="inner">
+<div>
+  <section class="pane">
+    <h1>Set up agent-morning on <span id="s1name">your project</span></h1>
+    <p class="lede" id="s1lede"></p>
+    <div id="projectArea"><div class="loading"><span class="spin"></span>Checking your project…</div></div>
+  </section>
+
+  <section class="pane">
+    <h1>How should agent-morning install and test <span id="repoName" class="nowrap"></span>?</h1>
+    <p class="lede">Claude runs these on GitHub Actions for every task, to install your project and make sure its changes don't break anything.</p>
+    <div class="c2-helper"><button class="btn pri" id="fillBtn" type="button">✦ Fill in with Claude</button><span class="t" id="helperT"></span></div>
+    <div id="readBox" hidden><div class="c2-reads" id="c2reads"></div></div>
+    <div id="proposeErr" hidden></div>
+    <div id="formArea" hidden><div class="c2-form" id="c2form"></div></div>
+  </section>
+
+  <section class="pane">
+    <h1>Connect your Claude account</h1>
+    <p class="lede">Tasks use your own Claude plan. Your sign-in is saved privately in your GitHub repo, so no one else sees it, not even this setup.</p>
+    <div class="big" id="claudeRow"><button class="btn pri" id="claudeBtn" type="button">Connect Claude</button><span class="muted">Opens the Claude sign-in in your browser.</span></div>
+    <p class="callout">If you hit your Claude usage limit, the task waits and starts over automatically later.</p>
+  </section>
+
+  <section class="pane">
+    <h1>Add it to your repo</h1>
+    <p class="lede">Setup adds the files on the right through a pull request. Merge it on GitHub to finish.</p>
+    <div class="big" id="prRow"><button class="btn pri" id="prBtn" type="button">Open pull request</button></div>
+    <div class="also">
+      <div class="also-h">Setup also changes these GitHub settings</div>
+      <div class="also-r"><span class="k">Labels</span><span class="v" id="labelRow"></span></div>
+      <div class="also-r"><span class="k">Actions</span><span class="v">Allowed to open pull requests<span class="tip" data-tip="Tasks run on GitHub Actions in your repo." data-label="More"></span></span></div>
+      <div class="also-r"><span class="k">Secrets</span><span class="v"><code>CLAUDE_CODE_OAUTH_TOKEN</code><span class="muted small">saved in the Claude step</span></span></div>
+    </div>
+    <div class="also heads" id="headsUp" hidden></div>
+  </section>
+
+  <section class="pane">
+    <h1>You're set. Give it something to do.</h1>
+    <p class="lede">You write a task as a GitHub issue. Claude answers with a pull request.</p>
+    <div class="opts" id="firstOpts">
+      <button class="opt sel" type="button"><b>Try a sample task</b><p id="sampleText"></p></button>
+    </div>
+    <div id="taskErr" hidden></div>
+    <div id="doneBox" hidden>
+      <div class="consent done-box">
+        <div class="muted">Your task is queued</div>
+        <div class="done-row">
+          <a class="mono" id="issueLink" href="#" target="_blank" rel="noopener"></a>
+          <button class="btn sm" id="copyBtn" type="button">Copy link</button><a class="btn sm pri" href="#" id="openIssue" target="_blank" rel="noopener">Open issue</a>
+        </div>
+        <p class="no">GitHub will notify you as it moves along. You don't need to keep this page open.</p>
+      </div>
+      <h3>What happens next</h3>
+      <div class="tl">
+        <div class="on">Waiting · tasks run one at a time</div>
+        <div>Working · Claude writes the change</div>
+        <div>Checking · your commands run again on the result</div>
+        <div>Done · a pull request, or a comment saying what blocked it</div>
+      </div>
+      <p class="callout">You can close this tab and press Ctrl+C in the terminal. Next time, skip setup: add the <code>agent</code> label to any issue.</p>
+    </div>
+  </section>
+
+  <div class="nav"><button class="btn" id="prev" type="button">← Back</button><span class="ntip" id="nextWrap"><button class="btn pri" id="next" type="button">Continue →</button></span></div>
+</div>
+
+<aside>
+  <div class="file"><div class="hd"><span class="mono">agent.config.json</span><span class="tag acc" id="fileState">draft</span></div><pre id="json"></pre></div>
+  <div class="others" id="others"></div>
+  <p class="asidecap">These files will be added to your repo.</p>
+</aside>
+</div></main>
+
+<template id="infoIcon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4" stroke-linecap="round"/><circle cx="8" cy="4.9" r=".8" fill="currentColor" stroke="none"/></svg></template>
+<template id="ghIcon"><svg class="gh" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></template>
+</body>
+</html>
