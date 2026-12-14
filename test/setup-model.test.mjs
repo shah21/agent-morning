@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STEPS, ROWS, configFromValues, configPreview, canContinue, helperText, labelPills, unpushedCopy, prStage, STALLED_COPY, valuesFromProposal } from '../harness/setup/page/model.mjs';
+import { STEPS, ROWS, configFromValues, configPreview, canContinue, helperText, labelPills, unpushedCopy, prStage, STALLED_COPY, valuesFromProposal, taskStage, TASK_STAGES } from '../harness/setup/page/model.mjs';
 
 test('the five steps and the command rows match the spec', () => {
   assert.deepEqual(STEPS, ['Project', 'Install & test', 'Claude', 'Review', 'First task']);
@@ -61,4 +61,14 @@ test('valuesFromProposal fills the form and remembers where each command came fr
   const r = valuesFromProposal([{ name: 'install', command: 'uv sync --frozen', from: 'uv.lock' }, { name: 'test', command: 'uv run pytest', from: '' }]);
   assert.deepEqual(r.values, { install: 'uv sync --frozen', test: 'uv run pytest' });
   assert.deepEqual(r.sources, { install: 'uv.lock' });
+});
+
+test('taskStage follows the issue labels, and a PR or a block ends it', () => {
+  assert.equal(taskStage({ labels: ['agent'], pr: null }), 'waiting');
+  assert.equal(taskStage({ labels: ['agent:waiting'], pr: null }), 'waiting');
+  assert.equal(taskStage({ labels: ['agent:running'], pr: null }), 'working');
+  assert.equal(taskStage({ labels: ['agent:ready'], pr: { number: 3, url: 'u', title: 't' } }), 'done');
+  assert.equal(taskStage({ labels: [], pr: { number: 3, url: 'u', title: 't' } }), 'done');
+  assert.equal(taskStage({ labels: ['agent:blocked'], pr: null }), 'blocked');
+  assert.deepEqual(TASK_STAGES.map((s) => s.key), ['waiting', 'working', 'done']);
 });

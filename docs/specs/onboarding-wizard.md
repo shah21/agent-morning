@@ -82,13 +82,13 @@ Title: "How should agent-morning install and test {repo}?" (the repo name never 
 
 "Enter them manually" (skip Claude, empty form) and "+ Add a command" are designed but may ship later.
 
-A live `agent.config.json` preview on the right updates on every edit. Empty state: `// Your install and test commands will appear here`. Caption: "These files will be added to your repo." Below it, the other files the PR adds: `.github/workflows/agent.yml`, `.github/workflows/agent-check.yml` (proves the commands on every pull request that changes `agent.config.json`, the setup PR included), `.github/workflows/close-merged.yml`, `.github/ISSUE_TEMPLATE/agent-task.md`, `.agent-morning/plans/first-task.md`.
+A live `agent.config.json` preview on the right updates on every edit. Empty state: `// Your install and test commands will appear here`. Caption: "These files will be added to your repo.", and after the merge "Added to your repo · PR #n" linked to the setup PR. Long lines in the preview wrap. Below it, the other files the PR adds: `.github/workflows/agent.yml`, `.github/workflows/agent-check.yml` (proves the commands on every pull request that changes `agent.config.json`, the setup PR included), `.github/workflows/close-merged.yml`, `.github/ISSUE_TEMPLATE/agent-task.md`, `.agent-morning/plans/first-task.md`.
 
 ### 3 · Claude
 
 Title: "Connect your Claude account". Subtitle: "Tasks use your own Claude plan. Your sign-in is saved privately in your GitHub repo, so no one else sees it, not even this setup."
 
-"Connect Claude" runs `claude setup-token` (browser sign-in) and stores the token as the repository secret `CLAUDE_CODE_OAUTH_TOKEN`. Then "✓ Connected · Saved privately in your repo." Callout: "If you hit your Claude usage limit, the task waits and starts over automatically later." If the secret already exists, the step shows it as connected.
+"Connect Claude" runs `claude setup-token` (browser sign-in) and stores the token as the repository secret `CLAUDE_CODE_OAUTH_TOKEN`. While it runs, the page shows "Finish in your browser and terminal" with three steps: "Sign in to Claude in the browser tab that just opened." / "If the browser shows a code, copy it and paste it into your **terminal**, the window where you ran setup. Press Enter. Don't paste it here." / "Come back to this page. Setup saves your sign-in to GitHub by itself. You never see or paste the token." and "No browser tab opened? Copy the link shown in your terminal." Then "✓ Connected · Saved privately in your repo." Callout: "If you hit your Claude usage limit, the task waits and starts over automatically later." If the secret already exists, the step shows it as connected.
 
 ### 4 · Review
 
@@ -106,9 +106,9 @@ Below it, the "Heads up" list, marked "also in the pull request".
 
 ### 5 · First task
 
-Title: "You're set. Give it something to do." Subtitle: "You write a task as a GitHub issue. Claude answers with a pull request." One option: "Try a sample task", with a stack-specific one-liner such as "Add a /health page".
+Title: "You're set. Give it something to do." Subtitle: "You write a task as a GitHub issue. Claude answers with a pull request." Below it, the label "Your first test task" and the stack-specific one-liner as plain text, such as "Add a /health page". There is nothing to choose.
 
-"Start task" creates the issue with body `plan: .agent-morning/plans/first-task.md` and `task: 1`, labelled `agent`. The finish screen shows the issue link with "Copy link" and "Open issue", "GitHub will notify you as it moves along. You don't need to keep this page open.", a four-stage timeline (Waiting · tasks run one at a time / Working · Claude writes the change / Checking · your commands run again on the result / Done · a pull request, or a comment saying what blocked it), and "You can close this tab and press Ctrl+C in the terminal. Next time, skip setup: add the `agent` label to any issue."
+"Start task" creates the issue with body `plan: .agent-morning/plans/first-task.md` and `task: 1`, labelled `agent`. The finish screen shows the issue link with "Copy link" and "Open issue", "GitHub will notify you as it moves along. You don't need to keep this page open.", a live "Progress" timeline (Waiting · tasks run one at a time / Working · Claude writes the change and runs your checks / Done · a pull request to review), and "You can close this tab and press Ctrl+C in the terminal. Next time, skip setup: add the `agent` label to any issue." While the page is open it polls the issue every 10 seconds ("Updates live while this page is open") and moves the timeline by its labels: `agent:running` is Working, `agent:ready` or a PR on `agent/issue-<n>` is Done with "PR #n · {title} is ready to review", `agent:blocked` is Blocked with a link to the issue's last comment. Polling stops at Done or Blocked. There is no button after "Start task".
 
 ## Constraints
 

@@ -60,26 +60,23 @@
   <section class="pane">
     <h1>You're set. Give it something to do.</h1>
     <p class="lede">You write a task as a GitHub issue. Claude answers with a pull request.</p>
-    <div class="opts" id="firstOpts">
-      <button class="opt sel" type="button"><b>Try a sample task</b><p id="sampleText"></p></button>
+    <div class="first" id="firstTask">
+      <div class="first-h">Your first test task</div>
+      <p id="sampleText"></p>
     </div>
     <div id="taskErr" hidden></div>
     <div id="doneBox" hidden>
       <div class="consent done-box">
-        <div class="muted">Your task is queued</div>
+        <div class="muted">Your task</div>
         <div class="done-row">
           <a class="mono" id="issueLink" href="#" target="_blank" rel="noopener"></a>
           <button class="btn sm" id="copyBtn" type="button">Copy link</button><a class="btn sm pri" href="#" id="openIssue" target="_blank" rel="noopener">Open issue</a>
         </div>
         <p class="no">GitHub will notify you as it moves along. You don't need to keep this page open.</p>
       </div>
-      <h3>What happens next</h3>
-      <div class="tl">
-        <div class="on">Waiting · tasks run one at a time</div>
-        <div>Working · Claude writes the change</div>
-        <div>Checking · your commands run again on the result</div>
-        <div>Done · a pull request, or a comment saying what blocked it</div>
-      </div>
+      <h3>Progress</h3>
+      <div class="livebar" id="livebar"><span class="dot"></span>Updates live while this page is open</div>
+      <div class="tl" id="timeline"></div>
       <p class="callout">You can close this tab and press Ctrl+C in the terminal. Next time, skip setup: add the <code>agent</code> label to any issue.</p>
     </div>
   </section>
@@ -90,7 +87,7 @@
 <aside>
   <div class="file"><div class="hd"><span class="mono">agent.config.json</span><span class="tag acc" id="fileState">draft</span></div><pre id="json"></pre></div>
   <div class="others" id="others"></div>
-  <p class="asidecap">These files will be added to your repo.</p>
+  <p class="asidecap" id="asideCap">These files will be added to your repo.</p>
 </aside>
 </div></main>
 

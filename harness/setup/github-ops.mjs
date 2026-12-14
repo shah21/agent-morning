@@ -88,5 +88,17 @@ export async function prStatus({ gh, repo, number }) {
 
 export async function startFirstTask({ gh, repo, title }) {
   const out = await gh(['issue', 'create', '--repo', repo, '--title', title, '--label', 'agent', '--body-file', '-'], { input: ISSUE_BODY });
-  return { url: out.trim().split('\n').at(-1).trim() };
+  const url = out.trim().split('\n').at(-1).trim();
+  return { url, number: Number(/\/issues\/(\d+)/.exec(url)?.[1]) };
+}
+
+// Where a task stands: its labels, the agent's pull request (branch agent/issue-<n>) and the
+// last comment, which says what blocked it when it is blocked.
+export async function taskStatus({ gh, repo, number }) {
+  const issue = JSON.parse((await gh(['issue', 'view', String(number), '--repo', repo, '--json', 'labels,comments'])) || '{}');
+  const labels = (issue.labels ?? []).map((l) => l.name);
+  const comment = issue.comments?.at(-1)?.url ?? null;
+  const prs = JSON.parse((await gh(['pr', 'list', '--repo', repo, '--head', `agent/issue-${number}`, '--state', 'all', '--json', 'number,url,title', '--limit', '1'])) || '[]');
+  const pr = prs[0] ? { number: prs[0].number, url: prs[0].url, title: prs[0].title } : null;
+  return { labels, pr, comment };
 }

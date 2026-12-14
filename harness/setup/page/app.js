@@ -1,5 +1,5 @@
 // The setup page. Everything the server sends is shown with textContent, never parsed as HTML.
-import { STEPS, ROWS, configPreview, canContinue, helperText, labelPills, unpushedCopy, prStage, STALLED_COPY, valuesFromProposal } from './model.mjs';
+import { STEPS, ROWS, configPreview, canContinue, helperText, labelPills, unpushedCopy, prStage, STALLED_COPY, valuesFromProposal, taskStage, TASK_STAGES } from './model.mjs';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -39,7 +39,7 @@ async function api(name, body = {}) {
   return data;
 }
 
-const state = { project: null, labels: [], pushChoice: null, files: [], values: {}, sources: {}, proposal: null, sampleTask: null, connected: false, merged: false, pr: null, prFiles: null, warnings: [], issueUrl: null };
+const state = { project: null, labels: [], pushChoice: null, files: [], values: {}, sources: {}, proposal: null, sampleTask: null, connected: false, merged: false, pr: null, prFiles: null, warnings: [], issueUrl: null, issueNumber: null };
 let step = 0;
 let reached = 0;
 
@@ -62,6 +62,9 @@ function renderPreview() {
   const fs = $('#fileState');
   fs.textContent = state.merged ? 'added' : state.prStageNow === 'passed' ? 'tested' : 'draft';
   fs.className = `tag ${state.merged || state.prStageNow === 'passed' ? 'ok' : 'acc'}`;
+  const cap = $('#asideCap');
+  if (state.merged && state.pr) cap.replaceChildren('Added to your repo · ', h('a', { href: state.pr.url, target: '_blank', rel: 'noopener' }, `PR #${state.pr.number}`));
+  else cap.textContent = 'These files will be added to your repo.';
   const status = Object.fromEntries((state.prFiles ?? []).map((f) => [f.path, f.status]));
   $('#others').replaceChildren(...FILE_LIST.map(([path, what]) => {
     const st = status[path] ?? 'add';
@@ -255,7 +258,13 @@ async function checkSecret() {
 $('#claudeBtn').addEventListener('click', async () => {
   const row = $('#claudeRow');
   const original = [...row.childNodes];
-  row.replaceChildren(spin(), h('span', { class: 'muted' }, 'Finish signing in in your browser. If the terminal asks for something, answer it there.'));
+  row.replaceChildren(h('div', { class: 'signin' },
+    h('div', { class: 'signin-h' }, spin(), 'Finish in your browser and terminal'),
+    h('ol', {},
+      h('li', {}, 'Sign in to Claude in the browser tab that just opened.'),
+      h('li', {}, 'If the browser shows a code, copy it and paste it into your ', h('b', {}, 'terminal'), ', the window where you ran setup. Press ', h('span', { class: 'kbd' }, 'Enter'), ". Don't paste it here."),
+      h('li', {}, 'Come back to this page. Setup saves your sign-in to GitHub by itself. You never see or paste the token.')),
+    h('p', { class: 'help' }, 'No browser tab opened? Copy the link shown in your terminal.')));
   try {
     const r = await api('connectClaude');
     if (r.connected) {
@@ -369,14 +378,16 @@ async function startTask() {
   try {
     const r = await api('startTask');
     state.issueUrl = r.url;
+    state.issueNumber = r.number;
     $('#issueLink').textContent = r.url.replace('https://', '');
     $('#issueLink').href = r.url;
     $('#openIssue').href = r.url;
-    $('#firstOpts').hidden = true;
+    $('#firstTask').hidden = true;
     $('#doneBox').hidden = false;
-    next.textContent = 'Done ✓';
-    next.disabled = true;
+    next.hidden = true;
     $('#prev').hidden = true;
+    renderTimeline({ labels: ['agent'], pr: null, comment: null });
+    pollTask();
   } catch (e) {
     next.textContent = 'Start task';
     $('#taskErr').hidden = false;
@@ -384,6 +395,36 @@ async function startTask() {
     gate();
   }
 }
+// The timeline follows the issue while the page is open, and stops once there is a PR or a block.
+function renderTimeline(status) {
+  const stage = taskStage(status);
+  const at = stage === 'blocked' ? 2 : TASK_STAGES.findIndex((s) => s.key === stage);
+  const rows = TASK_STAGES.map((s, k) => {
+    if (k === 2 && stage === 'blocked') {
+      const why = status.comment ? h('a', { href: status.comment, target: '_blank', rel: 'noopener' }, 'See the comment on the issue') : 'See the comment on the issue';
+      return h('div', { class: 'blk' }, 'Blocked', h('span', { class: 'sub' }, why, ' for what stopped it'));
+    }
+    let sub = s.detail;
+    if (k === 2 && stage === 'done' && status.pr) sub = h('span', {}, h('a', { href: status.pr.url, target: '_blank', rel: 'noopener' }, `PR #${status.pr.number} · ${status.pr.title}`), ' is ready to review');
+    // Done is the end: shown finished (green), not as the current step.
+    const cls = k < at || (k === at && stage === 'done') ? 'past' : k === at ? 'on' : '';
+    return h('div', { class: cls }, s.title, h('span', { class: 'sub' }, sub));
+  });
+  $('#timeline').replaceChildren(...rows);
+  $('#livebar').hidden = stage === 'done' || stage === 'blocked';
+  return stage;
+}
+
+async function pollTask() {
+  try {
+    const stage = renderTimeline(await api('taskStatus', { number: state.issueNumber }));
+    if (stage === 'done' || stage === 'blocked') return;
+  } catch {
+    // A missed poll is retried on the next tick.
+  }
+  setTimeout(pollTask, 10000);
+}
+
 $('#copyBtn').addEventListener('click', async (e) => {
   try {
     await navigator.clipboard.writeText($('#issueLink').href);

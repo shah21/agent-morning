@@ -100,7 +100,7 @@ aside{position:sticky;top:16px}
 .file{background:var(--code);color:var(--code-ink);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .file .hd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px}
 .file .hd .mono{font-size:13px}.file .hd .tag{margin-left:auto}
-.file pre{margin:0;padding:14px;font-size:13px;line-height:1.6;overflow-x:auto;min-height:220px}
+.file pre{margin:0;padding:14px;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;min-height:220px}
 .file .ln{display:block;border-radius:4px;padding:0 4px;margin:0 -4px}
 .file .ln.new{animation:flash 1.6s ease-out}
 @keyframes flash{0%{background:light-dark(#e6e6e6,#2a2a2d)}100%{background:transparent}}
@@ -200,3 +200,21 @@ a.btn{text-decoration:none}
 .loading{display:flex;gap:10px;align-items:center;color:var(--muted)}
 .others .k{color:var(--muted)}
 [hidden]{display:none!important}
+/* sign-in steps, first task, live timeline */
+.signin{flex-basis:100%;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.signin-h{display:flex;gap:10px;align-items:center;font-weight:600}
+.signin ol{margin:12px 0 0;padding-left:20px;display:grid;gap:8px;font-size:14px}
+.signin ol li::marker{color:var(--muted)}
+.signin .help{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.kbd{font:500 12px "JetBrains Mono",monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px}
+.first-h{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.first p{margin:6px 0 0;max-width:62ch}
+.livebar{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.tl .sub{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.tl a{color:inherit}
+.tl div.past{color:var(--ink)}.tl div.past::before{background:var(--ok);border-color:var(--ok)}
+.tl div.on::before{box-shadow:0 0 0 4px var(--acc-soft)}
+.tl div.blk{color:var(--bad)}.tl div.blk::before{background:var(--bad);border-color:var(--bad)}
+.asidecap a{color:inherit}

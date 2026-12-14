@@ -50,6 +50,7 @@ function deps(dir) {
     'pr list': '[]',
     'pr create': 'https://github.com/alice/one/pull/3\n',
     'issue create': 'https://github.com/alice/one/issues/4\n',
+    'issue view': JSON.stringify({ labels: [], comments: [] }),
   };
   const gh = async (args, opts = {}) => {
     ghCalls.push({ args, ...opts });
@@ -115,4 +116,9 @@ test('openPr applies settings, pushes the branch and opens the PR with the warni
 
   const task = await h.startTask();
   assert.equal(task.url, 'https://github.com/alice/one/issues/4');
+  assert.equal(task.number, 4);
+
+  const status = await h.taskStatus({ number: 4 });
+  assert.deepEqual(status, { labels: [], pr: null, comment: null });
+  assert.ok(ghCalls.some((c) => c.args[0] === 'issue' && c.args[1] === 'view' && c.args[2] === '4'));
 });

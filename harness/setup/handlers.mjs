@@ -10,7 +10,7 @@ import { getProject, projectBlocker, defaultBranchStatus, codeWarnings } from '.
 import { connectClaude, secretExists } from './token.mjs';
 import { configFromValues, valuesFromProposal } from './page/model.mjs';
 import { setupFiles as buildSetupFiles, prBody } from './pr-content.mjs';
-import { applySettings, pushSetupBranch, openSetupPr, prStatus, startFirstTask } from './github-ops.mjs';
+import { applySettings, pushSetupBranch, openSetupPr, prStatus, startFirstTask, taskStatus } from './github-ops.mjs';
 
 const lines = (out) => String(out).split('\n').map((l) => l.trim()).filter(Boolean);
 const filled = (v) => typeof v === 'string' && v.trim() !== '';
@@ -101,6 +101,10 @@ export function createHandlers({ dir, repo, gh, git, runClaude, spawn, platform,
     async startTask() {
       const { sampleTask } = needProposal();
       return startFirstTask({ gh, repo: fullName, title: sampleTask.title });
+    },
+
+    async taskStatus({ number } = {}) {
+      return taskStatus({ gh, repo: fullName, number: Number(number) });
     },
   };
 }
