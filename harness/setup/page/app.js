@@ -406,7 +406,9 @@ function renderTimeline(status) {
     }
     let sub = s.detail;
     if (k === 2 && stage === 'done' && status.pr) sub = h('span', {}, h('a', { href: status.pr.url, target: '_blank', rel: 'noopener' }, `PR #${status.pr.number} · ${status.pr.title}`), ' is ready to review');
-    return h('div', { class: k < at ? 'past' : k === at ? 'on' : '' }, s.title, h('span', { class: 'sub' }, sub));
+    // Done is the end: shown finished (green), not as the current step.
+    const cls = k < at || (k === at && stage === 'done') ? 'past' : k === at ? 'on' : '';
+    return h('div', { class: cls }, s.title, h('span', { class: 'sub' }, sub));
   });
   $('#timeline').replaceChildren(...rows);
   $('#livebar').hidden = stage === 'done' || stage === 'blocked';
