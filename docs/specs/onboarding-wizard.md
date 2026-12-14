@@ -94,7 +94,7 @@ Title: "Connect your Claude account". Subtitle: "Tasks use your own Claude plan.
 
 Title: "Add it to your repo". Subtitle: "Setup adds the files on the right through a pull request. Merge it on GitHub to finish."
 
-"Open pull request" pushes the branch `agent-morning/setup` and opens PR #n. Then "Running your install and test commands on GitHub…", then "✓ Your commands pass on GitHub" (or the failing command and a way back to step 2), a "Review and merge on GitHub ↗" button, and "Waiting for the merge…". The wizard detects the merge itself, then shows "✓ PR #n merged by {login}" / "agent-morning can now take tasks on {repo}."
+"Open pull request" pushes the branch `agent-morning/setup` and opens PR #n. Then "Running your install and test commands on GitHub…" ⓘ "Checks your commands work on GitHub before Claude relies on them. No Claude usage.", then "✓ Your commands pass on GitHub" (or the failing command and a way back to step 2), a "Review and merge on GitHub ↗" button, and "Waiting for the merge…". The wizard detects the merge itself, then shows "✓ PR #n merged by {login}" / "agent-morning can now take tasks on {repo}."
 
 A card lists every GitHub setting setup changes:
 

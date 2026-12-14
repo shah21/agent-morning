@@ -31,6 +31,7 @@ test('the page carries the spec copy', () => {
     "Don't paste it here.",
     'You never see or paste the token.',
     'Updates live while this page is open',
+    'Checks your commands work on GitHub before Claude relies on them. No Claude usage.',
     "GitHub will notify you as it moves along. You don't need to keep this page open.",
     'Only repo admins can save secrets and let the agent open pull requests.',
   ]) assert.ok(html.includes(copy), copy);
