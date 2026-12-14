@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { applySettings, pushSetupBranch, openSetupPr, prStatus, startFirstTask } from '../harness/setup/github-ops.mjs';
+import { applySettings, pushSetupBranch, openSetupPr, prStatus, startFirstTask, taskStatus } from '../harness/setup/github-ops.mjs';
 import { LABELS } from '../harness/lib/bootstrap.mjs';
 
 for (const [k, v] of Object.entries({ GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' })) process.env[k] = v;
@@ -113,7 +113,20 @@ test('prStatus notices the merge and who merged it', async () => {
 
 test('startFirstTask opens the labelled issue that points at the first-task plan', async () => {
   const gh = fakeGh({ 'issue create': 'Creating issue\nhttps://github.com/alice/one/issues/9\n' });
-  assert.deepEqual(await startFirstTask({ gh: gh.run, repo: 'alice/one', title: 'Add a /health page' }), { url: 'https://github.com/alice/one/issues/9' });
+  assert.deepEqual(await startFirstTask({ gh: gh.run, repo: 'alice/one', title: 'Add a /health page' }), { url: 'https://github.com/alice/one/issues/9', number: 9 });
   assert.deepEqual(gh.calls[0].args, ['issue', 'create', '--repo', 'alice/one', '--title', 'Add a /health page', '--label', 'agent', '--body-file', '-']);
   assert.equal(gh.calls[0].input, 'plan: .agent-morning/plans/first-task.md\ntask: 1\n');
+});
+
+test('taskStatus reads the labels, the agent PR and the last comment', async () => {
+  const issue = (labels, comments = []) => JSON.stringify({ labels: labels.map((name) => ({ name })), comments });
+  const waiting = fakeGh({ 'issue view': issue(['agent']), 'pr list': '[]' });
+  assert.deepEqual(await taskStatus({ gh: waiting.run, repo: 'alice/one', number: 9 }), { labels: ['agent'], pr: null, comment: null });
+
+  const ready = fakeGh({ 'issue view': issue(['agent:ready'], [{ url: 'https://github.com/alice/one/issues/9#c1' }]), 'pr list': JSON.stringify([{ number: 10, url: 'https://github.com/alice/one/pull/10', title: 'Task 1: Add a /health page' }]) });
+  const r = await taskStatus({ gh: ready.run, repo: 'alice/one', number: 9 });
+  assert.deepEqual(r.pr, { number: 10, url: 'https://github.com/alice/one/pull/10', title: 'Task 1: Add a /health page' });
+  assert.equal(r.comment, 'https://github.com/alice/one/issues/9#c1');
+  const list = ready.calls.find((c) => c.args[0] === 'pr' && c.args[1] === 'list');
+  assert.ok(list.args.includes('agent/issue-9'), 'looks for the agent branch of this issue');
 });

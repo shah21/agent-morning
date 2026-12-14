@@ -25,6 +25,12 @@ test('the page carries the spec copy', () => {
     "You're set. Give it something to do.",
     'You write a task as a GitHub issue. Claude answers with a pull request.',
     'These files will be added to your repo.',
+    'Added to your repo',
+    'Your first test task',
+    'Sign in to Claude in the browser tab that just opened.',
+    "Don't paste it here.",
+    'You never see or paste the token.',
+    'Updates live while this page is open',
     "GitHub will notify you as it moves along. You don't need to keep this page open.",
     'Only repo admins can save secrets and let the agent open pull requests.',
   ]) assert.ok(html.includes(copy), copy);
@@ -44,4 +50,16 @@ test('the styles support dark mode and phone width', () => {
   assert.match(css, /@media\s*\(max-width:\s*640px\)/);
   assert.match(css, /Inter/);
   assert.match(css, /JetBrains Mono/);
+});
+
+test('the finish screen has no dead button and the first task is not a choice', () => {
+  const html = read('index.html');
+  const js = read('app.js');
+  assert.doesNotMatch(js, /Done ✓/);
+  assert.doesNotMatch(html, /class="opt/);
+  assert.doesNotMatch(html, /Try a sample task/);
+});
+
+test('the config preview wraps long lines', () => {
+  assert.match(read('style.css'), /\.file pre\{[^}]*white-space:pre-wrap/);
 });

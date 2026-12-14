@@ -88,3 +88,17 @@ export function valuesFromProposal(commands) {
   }
   return { values, sources };
 }
+
+// The finish screen's timeline. "Checking" is part of Working: checks run in the same job.
+export const TASK_STAGES = [
+  { key: 'waiting', title: 'Waiting', detail: 'tasks run one at a time' },
+  { key: 'working', title: 'Working', detail: 'Claude writes the change and runs your checks' },
+  { key: 'done', title: 'Done', detail: 'a pull request to review' },
+];
+
+export function taskStage({ labels = [], pr = null } = {}) {
+  if (labels.includes('agent:blocked')) return 'blocked';
+  if (pr || labels.includes('agent:ready')) return 'done';
+  if (labels.includes('agent:running')) return 'working';
+  return 'waiting';
+}
