@@ -348,7 +348,7 @@ function renderPr(stage, status) {
   const open = h('span', { class: 'tag acc' }, `PR #${number} open`);
   const gh = (text) => h('a', { class: 'btn sm pri', href: url, target: '_blank', rel: 'noopener' }, text);
   if (stage === 'running') {
-    row.replaceChildren(open, h('span', { class: 'muted' }, spin(), ' Running your install and test commands on GitHub…'));
+    row.replaceChildren(open, h('span', { class: 'muted' }, spin(), ' Running your install and test commands on GitHub…', tip('Checks your commands work on GitHub before Claude relies on them. No Claude usage.', 'Why this runs')));
   } else if (stage === 'passed') {
     row.replaceChildren(open, h('span', { class: 'tag ok' }, '✓ Your commands pass on GitHub'), gh('Review and merge on GitHub ↗'), h('span', { class: 'muted' }, spin(), ' Waiting for the merge…'));
   } else if (stage === 'failed') {
